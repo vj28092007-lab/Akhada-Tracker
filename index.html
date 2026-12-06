@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akhada × Wrestling 4-Week PPL Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0d1117" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+      --accent-soft: rgba(47, 129, 247, 0.14);
+      --ok: #2ea043;
+      --ok-soft: rgba(46, 160, 67, 0.16);
+      --warn: #d29922;
+      --warn-soft: rgba(210, 153, 34, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: #79c0ff;
+      border: 1px solid rgba(121, 192, 255, 0.35);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge.today {
+      background: var(--ok-soft);
+      color: #7ee787;
+      border-color: rgba(126, 231, 135, 0.35);
+    }
+    .meta {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat .val {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .stat .lbl {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    button, select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+    }
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .day-tab {
+      padding: 8px 4px;
+      text-align: center;
+      border-radius: 10px;
+      font-size: 0.8rem;
+    }
+    .day-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .day-title {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+    .day-note {
+      font-size: 0.86rem;
+      color: #f0c674;
+      background: var(--warn-soft);
+      border: 1px solid rgba(210, 153, 34, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 10px;
+      border-top: 1px solid var(--border);
+    }
+    .item:first-child { border-top: none; }
+    .item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--ok);
+      flex: 0 0 auto;
+    }
+    .item-body { flex: 1; }
+    .item-label { font-weight: 600; font-size: 0.94rem; }
+    .item.done .item-label {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .sublines {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .sublines div { margin-top: 2px; }
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    .timer-display {
+      font-size: 1.8rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0;
+    }
+    .history-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    @media (max-width: 540px) {
+      .day-tabs { gap: 4px; }
+      .day-tab { padding: 7px 2px; font-size: 0.74rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="top-row">
+        <h1>Akhada × Wrestling 4-Week PPL Tracker</h1>
+        <div>
+          <span id="todayBadge" class="badge today">TODAY</span>
+          <span class="badge">Multiples of 50</span>
+        </div>
+      </div>
+      <div id="liveDateLine" class="meta"></div>
+      <div class="stats">
+        <div class="stat">
+          <div id="statStreak" class="val">0d</div>
+          <div class="lbl">Logged Days Streak</div>
+        </div>
+        <div class="stat">
+          <div id="statDayPct" class="val">0%</div>
+          <div class="lbl">Selected Day Done</div>
+        </div>
+        <div class="stat">
+          <div id="statPool" class="val">0 len</div>
+          <div class="lbl">25 m Pool Lengths</div>
+        </div>
+        <div class="stat">
+          <div id="statLoggedCount" class="val">0</div>
+          <div class="lbl">Completed Dates</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <select id="weekSelect" aria-label="Training Week">
+        <option value="w1_3">Weeks 1–3 (Accumulation)</option>
+        <option value="w4">Week 4 (Tendon Deload)</option>
+      </select>
+      <button id="btnJumpToday" class="primary">Jump to Today</button>
+      <button id="btnMarkDayDone" class="ok">Log Session Date</button>
+      <button id="btnExportHtml">Export Offline HTML</button>
+      <button id="btnResetDay">Reset Day</button>
+    </div>
+
+    <div id="dayTabs" class="day-tabs"></div>
+
+    <main id="workoutCard" class="card"></main>
+
+    <section class="card">
+      <h2 class="day-title">Rest / Isometric Timer & 25 m Pool Counter</h2>
+      <div class="tools-grid">
+        <div class="stat">
+          <div class="lbl">Quick Timer (Rest / Holds)</div>
+          <div id="timerReadout" class="timer-display">01:30</div>
+          <div class="controls" style="margin-bottom: 6px;">
+            <button data-sec="30">30s</button>
+            <button data-sec="60">60s</button>
+            <button data-sec="90">90s</button>
+            <button data-sec="120">2m</button>
+          </div>
+          <div class="controls" style="margin-bottom: 0;">
+            <button id="timerToggle" class="primary">Start</button>
+            <button id="timerReset">Reset</button>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="lbl">25 m Pool Counter (3 Under + 3 Over Freestyle)</div>
+          <div id="poolReadout" class="timer-display">0 len (0 m)</div>
+          <div class="controls" style="margin-bottom: 6px;">
+            <button id="poolAdd1">+1 Length (25 m)</button>
+            <button id="poolAdd2">+2 Lengths (50 m Lap)</button>
+          </div>
+          <div class="controls" style="margin-bottom: 0;">
+            <button id="poolReset">Reset Pool</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="day-title">Saved Workout Dates & Missed Gym/Pool Rule</h2>
+      <p class="sublines" style="margin-top: 0;">
+        Running (30–60 min) and live mat sparring run Mon–Sat and are never sacrificed. On Sunday there is <strong>no running and no sparring</strong>. Never double up missed gym/pool reps: 3–4 missed gym/pool days = 75% primer session; missed full week = Deload volume for first 2 sessions back.
+      </p>
+      <ul id="historyList" class="history-list"></ul>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "akhada_ppl_tracker_v1";
+    const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const FULL_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+    const COOL_PUSH = [
+      "1. Down-Regulation (5 min): 2 min slow nasal walk + 3 min box breathing (4s in - 4s hold - 6s out - 2s hold)",
+      "2. Release (7 min): 2 min/side pec minor & front delt ball roll + 90s/side forearm flexor & tricep release",
+      "3. Mobility (10 min): Doorway pec stretch (2x45s/side) + overhead tricep/lat stretch (2x45s/side) + wrist prayer & reverse stretches (2x30s) + supine chin tucks & gentle neck lateral tilts (2x30s/side)",
+      "4. Decompression & Meditation (8 min): 3 min supine spinal twist (90s/side) + 5 min seated silent breath-awareness meditation"
+    ];
+
+    const COOL_PULL = [
+      "1. Down-Regulation (5 min): 2 min slow nasal walk + 3 min physiological sighs (double nasal inhale, long mouth exhale)",
+      "2. Release (7 min): 2 min/side lat & teres major foam roll + 90s/side forearm flexor, brachioradialis & bicep pin-and-stretch",
+      "3. Mobility (10 min): Child's pose side-reach lat stretch (2x45s/side) + kneeling fingers-back forearm flexor stretch (3x30s) + dorsal wrist extensor stretch (2x30s) + thoracic thread-the-needle (2x45s/side)",
+      "4. Decompression & Meditation (8 min): 3 min legs-up-the-wall spinal decompression + 5 min seated breath-awareness meditation"
+    ];
+
+    const COOL_LEGS = [
+      "1. Down-Regulation (5 min): 2 min slow nasal walk + 3 min 4-7-8 nasal breathing",
+      "2. Release (7 min): 2 min/side quad & adductor roll + 90s/side gastroc/soleus calf roll & right-foot plantar ball roll",
+      "3. Mobility (10 min): Half-kneeling couch quad/hip-flexor stretch (2x45s/side) + frog/adductor rock-backs (2x45s) + gentle right-ankle calf stretch (2x30s) + seated hamstring fold (2x45s)",
+      "4. Decompression & Meditation (8 min): 3 min legs-up-the-wall venous flush + 5 min silent body-scan meditation"
+    ];
+
+    const COOL_SWIM = [
+      "1. Down-Regulation (5 min): 2 min poolside nasal walk + 3 min slow nasal cadence breathing (5s inhale - 5s exhale)",
+      "2. Release (7 min): 2 min/side lat & thoracic extension foam roll + 90s/side forearm & glute medius ball release",
+      "3. Mobility (10 min): Side-lying thoracic open-books (2x8 reps/side) + supine figure-4 piriformis stretch (2x45s/side) + kneeling hip-flexor reach (2x45s/side)",
+      "4. Decompression & Meditation (8 min): 3 min crocodile diaphragmatic belly breathing + 5 min seated silent meditation"
+    ];
+
+    const COOL_ISO_UPPER = [
+      "1. Down-Regulation (5 min): 2 min slow nasal walk + 3 min box breathing (4s in - 4s hold - 6s out - 2s hold)",
+      "2. Release (7 min): 2 min/side pec minor & biceps tendon release + 90s/side forearm flexor/extensor & upper-trap ball release",
+      "3. Mobility (10 min): German hang / shoulder extension stretch (2x30s) + doorway pec stretch (2x45s/side) + wrist flexor/extensor stretches (2x30s) + supine chin tucks & neck rotations (2x30s/side)",
+      "4. Decompression & Meditation (8 min): 3 min supine spinal twist (90s/side) + 5 min seated breath-awareness meditation"
+    ];
+
+    const COOL_ISO_LOWER = [
+      "1. Down-Regulation (5 min): 2 min slow nasal walk + 3 min 4-7-8 nasal breathing",
+      "2. Release (7 min): 2 min/side quad & hip-flexor/TFL ball release + 90s/side hamstring & forearm flexor release",
+      "3. Mobility (10 min): Pigeon glute stretch (2x45s/side) + seated wide-legged pancake fold (2x45s) + cobra/sphinx abdominal stretch (2x45s) + wrist flexor stretch (2x30s)",
+      "4. Decompression & Meditation (8 min): 3 min legs-up-the-wall decompression + 5 min seated silent meditation"
+    ];
+
+    const PLAN = {
+      w1_3: {
+        1: {
+          title: "Monday: Post-Sparring Push + Khabib Plate + Tyson Neck (700 Reps + 150 Circuit/Neck)",
+          note: "Pre-requisite: 30–60 min Running + Live Mat Sparring + 10–15 min fast carbs & electrolytes.",
+          items: [
+            { id: "w13_1_1", label: "Sadharan Dand — 150 reps", sub: ["6 sets x 25 reps | Full traditional floor range | Rest: 60–75 sec"] },
+            { id: "w13_1_2", label: "Rammurti Dand — 150 reps", sub: ["6 sets x 25 reps | Strict reverse arc control | Rest: 75–90 sec"] },
+            { id: "w13_1_3", label: "Hanuman Dand — 100 reps", sub: ["4 sets x 25 total reps | Deep hip & chest sweep | Rest: 60 sec"] },
+            { id: "w13_1_4", label: "Parallel Bar Dips — 100 reps", sub: ["5 sets x 20 reps | Full depth on double bars | Rest: 90 sec"] },
+            { id: "w13_1_5", label: "Narrow-Stance Tricep Push-Ups — 100 reps", sub: ["4 sets x 25 reps | Hands inside shoulder-width, elbows tucked | Rest: 60 sec"] },
+            { id: "w13_1_6", label: "Hindu Plank / Forearm-to-Hand Push-Ups — 100 reps", sub: ["5 sets x 20 reps | Alternate lead arm each set | Rest: 60 sec"] },
+            { id: "w13_1_7", label: "Khabib 10 kg Plate Circuit — 100 reps", sub: ["20 Mid-Air Finger Plate Snatches/hand (40) + 20 Plate Halos + 20 Front Steering Wheels + 20 V-Sit Russian Twists | Rest: 90 sec"] },
+            { id: "w13_1_8", label: "Mike Tyson Neck Bridges — 50 reps", sub: ["20 Back Bridge Rocks + 20 Front Bridge Rocks + 10 Bridge Rotations | Lightly braced hands | Rest: 60 sec"] },
+            { id: "w13_1_c", label: "Detailed 30-Min Cool-Down & Meditation", sub: COOL_PUSH }
+          ]
+        },
+        2: {
+          title: "Tuesday: Post-Sparring Pull + Heavy Rope (700 Reps)",
+          note: "Pre-requisite: 30–60 min Running + Live Mat Sparring + fast carbs & electrolytes.",
+          items: [
+            { id: "w13_2_1", label: "Primary Rope Climbs (Hand-over-Hand) — 100 reps", sub: ["10 climbs x 10 pulling strokes | Rest: 2 min"] },
+            { id: "w13_2_2", label: "Strict Pull-Ups (Submaximal) — 100 reps", sub: ["10 sets x 10 reps | Leave 2–3 reps in reserve | Rest: 75–90 sec"] },
+            { id: "w13_2_3", label: "Australian Pull-Ups (Shoulder-Width, Tucked Elbows) — 150 reps", sub: ["6 sets x 25 reps | Rest: 60–75 sec"] },
+            { id: "w13_2_4", label: "Towel / Rope Rows (45° Angle) — 100 reps", sub: ["4 sets x 25 reps | Rest: 60 sec"] },
+            { id: "w13_2_5", label: "Band / Towel Face Pulls — 100 reps", sub: ["4 sets x 25 reps | Rest: 45 sec"] },
+            { id: "w13_2_6", label: "Deadhang Scapular Shrugs — 100 reps", sub: ["5 sets x 20 reps | Rest: 60 sec"] },
+            { id: "w13_2_7", label: "10 kg Mid-Air Finger Plate Snatches — 50 reps", sub: ["25 reps per hand without touching ground | Rest: 60 sec"] },
+            { id: "w13_2_c", label: "Detailed 30-Min Cool-Down & Meditation", sub: COOL_PULL }
+          ]
+        },
+        3: {
+          title: "Wednesday: Post-Sparring Legs + Core + Khabib Plate (750 Reps + 100 Plate)",
+          note: "Pre-requisite: 30–60 min Running + Live Mat Sparring + 3-min hip & right-ankle primer. Neck bridges skipped Wed due to sparring neck load.",
+          items: [
+            { id: "w13_3_1", label: "Zercher Squats (Parallel Depth) — 50 reps", sub: ["5 sets x 10 reps (~55–60 kg) or 10 sets x 5 reps (~65–70 kg) | Flat heels, square hips | Rest: 2.5 min"] },
+            { id: "w13_3_2", label: "Sadharan Baithak (Heel-Lifted) — 250 reps", sub: ["5 sets x 50 reps | Lift heels onto balls of feet at bottom | Rest: 60–75 sec"] },
+            { id: "w13_3_3", label: "Cossack Squats — 100 reps", sub: ["4 sets x 25 total reps (50/side) | Working heel planted, trailing toes up | Rest: 60 sec"] },
+            { id: "w13_3_4", label: "Single-Leg Romanian Deadlifts — 100 reps", sub: ["5 sets x 20 total reps (50/leg) | Rest: 60 sec"] },
+            { id: "w13_3_5", label: "Seated Calf Raise Machine — 100 reps", sub: ["4 sets x 25 reps | Pause 1–2 sec at bottom | Rest: 45 sec"] },
+            { id: "w13_3_6", label: "Khabib 10 kg Plate Circuit — 100 reps", sub: ["20 Mid-Air Finger Plate Snatches/hand (40) + 20 Deep Squat Forward Presses + 20 Plate Halos + 20 V-Sit Russian Twists | Rest: 90 sec"] },
+            { id: "w13_3_7", label: "Core Finisher: Hanging Knee/Leg Raises — 50 reps", sub: ["5 sets x 10 reps | Posterior pelvic tilt at top | Rest: 60 sec"] },
+            { id: "w13_3_8", label: "Core Finisher: Bird-Dog Crunches — 100 reps", sub: ["4 sets x 25 total reps (50/side) | Slow & controlled | Rest: 45 sec"] },
+            { id: "w13_3_c", label: "Detailed 30-Min Cool-Down & Meditation", sub: COOL_LEGS }
+          ]
+        },
+        4: {
+          title: "Thursday: Daily Rope + 25 m Pool Recovery Swim (50 Rope Reps)",
+          note: "Pre-requisite: 30–60 min Running + Live Mat Sparring + fast carbs & electrolytes.",
+          items: [
+            { id: "w13_4_1", label: "Rope Climbs (Technique) — 50 reps", sub: ["5 smooth climbs x 10 pulling strokes | Rest: 90 sec"] },
+            { id: "w13_4_2", label: "Recovery Freestyle Swim in 25 m Pool (12–16 Lengths / 300–400 m)", sub: ["6–8 round-trip laps (50 m each) using 3 underwater + 3 overwater strokes | 25–30s wall rest every 2 lengths"] },
+            { id: "w13_4_c", label: "Detailed 30-Min Cool-Down & Meditation", sub: COOL_SWIM }
+          ]
+        },
+        5: {
+          title: "Friday: Daily Rope + Upper Isometrics + Tyson Neck (50 Rope + 50 Neck Reps)",
+          note: "Pre-requisite: 30–60 min Running + Live Mat Sparring + fast carbs & electrolytes.",
+          items: [
+            { id: "w13_5_1", label: "Rope Climbs (Warm-Up Primer) — 50 reps", sub: ["5 crisp climbs x 10 pulling strokes | Rest: 90 sec"] },
+            { id: "w13_5_2", label: "Tuck Front Lever Hold", sub: ["5 sets x 10–12 sec | Active scapular depression | Rest: 2 min"] },
+            { id: "w13_5_3", label: "One-Arm Deadhangs (Each Arm)", sub: ["4 sets x 10–12 sec per arm | Active shoulder packing | Rest: 90 sec"] },
+            { id: "w13_5_4", label: "90° Bent-Arm Chin-Up Hold", sub: ["4 sets x 15–20 sec | Rest: 90 sec"] },
+            { id: "w13_5_5", label: "Bottom-of-Dand / Pseudo-Planche Lean Hold", sub: ["4 sets x 20–25 sec | Rest: 90 sec"] },
+            { id: "w13_5_6", label: "Deep Dip Bottom Hold (90° Elbows)", sub: ["4 sets x 20–25 sec | Rest: 90 sec"] },
+            { id: "w13_5_7", label: "Towel / Rope Crush Grip Hold (45° Lean)", sub: ["4 sets x 30–40 sec | Rest: 60 sec"] },
+            { id: "w13_5_8", label: "Mike Tyson Neck Bridges — 50 reps", sub: ["20 Back Rocks + 20 Front Rocks + 10 Rotations | Rest: 60 sec"] },
+            { id: "w13_5_c", label: "Detailed 30-Min Cool-Down & Meditation", sub: COOL_ISO_UPPER }
+          ]
+        },
+        6: {
+          title: "Saturday: Daily Rope + Lower/Core Isometrics + Khabib Plate (50 Rope + 100 Plate Reps)",
+          note: "Pre-requisite: 30–60 min Running + Live Mat Sparring + fast carbs & electrolytes.",
+          items: [
+            { id: "w13_6_1", label: "Rope Climbs (Warm-Up Primer) — 50 reps", sub: ["5 crisp climbs x 10 pulling strokes | Rest: 90 sec"] },
+            { id: "w13_6_2", label: "Single-Leg Wall Sit / Split-Squat Hold (90° Knee)", sub: ["4 sets x 30–40 sec per leg | Rest: 60 sec"] },
+            { id: "w13_6_3", label: "Horse Stance / Wide Sumo Baithak Hold", sub: ["4 sets x 45–60 sec | Rest: 90 sec"] },
+            { id: "w13_6_4", label: "Single-Leg Glute Bridge Hold", sub: ["4 sets x 30 sec per leg | Rest: 45 sec"] },
+            { id: "w13_6_5", label: "Bent-Knee L-Sit Hold on Double Bars", sub: ["5 sets x 15–20 sec | Rest: 60 sec"] },
+            { id: "w13_6_6", label: "Hollow Body Hold", sub: ["4 sets x 30–40 sec | Rest: 60 sec"] },
+            { id: "w13_6_7", label: "Khabib 10 kg Plate Finisher — 100 reps", sub: ["20 Mid-Air Finger Plate Snatches/hand (40) + 20 Plate Halos + 20 Front Steering Wheels + 20 V-Sit Russian Twists | Rest: 90 sec"] },
+            { id: "w13_6_c", label: "Detailed 30-Min Cool-Down & Meditation", sub: COOL_ISO_LOWER }
+          ]
+        },
+        0: {
+          title: "Sunday: No Run / No Sparring — 25 m Pool Swim & Full Rope Rest",
+          note: "No running and no live mat sparring on Sunday. Keep elbows & forearms rested (zero rope climbs).",
+          items: [
+            { id: "w13_0_1", label: "Option A: Steady 25 m Pool Freestyle Swim (20–24 Lengths / 500–600 m)", sub: ["10–12 round-trip laps (50 m each) using 3 underwater + 3 overwater strokes | 15–20s wall rest every 2 lengths"] },
+            { id: "w13_0_2", label: "Option B: Pure Tendon, Ankle & CNS Reset (If Sore)", sub: ["Skip pool if fatigued; perform 25 min gentle hip/right-ankle mobility & seated meditation before Monday"] },
+            { id: "w13_0_c", label: "Detailed 30-Min Cool-Down & Meditation", sub: COOL_SWIM }
+          ]
+        }
+      },
+      w4: {
+        1: {
+          title: "Monday (Deload): Push + Khabib Plate + Tyson Neck (400 Reps + 100 Circuit/Neck)",
+          note: "Pre-requisite: 30–60 min Running + Live Mat Sparring + fast carbs & electrolytes.",
+          items: [
+            { id: "w4_1_1", label: "Sadharan Dand (Deload) — 100 reps", sub: ["4 sets x 25 reps | Rest: 60 sec"] },
+            { id: "w4_1_2", label: "Rammurti Dand (Deload) — 100 reps", sub: ["4 sets x 25 reps | Rest: 75 sec"] },
+            { id: "w4_1_3", label: "Hanuman Dand (Deload) — 50 reps", sub: ["2 sets x 25 total reps | Rest: 60 sec"] },
+            { id: "w4_1_4", label: "Parallel Bar Dips (Deload) — 50 reps", sub: ["5 sets x 10 reps | Rest: 90 sec"] },
+            { id: "w4_1_5", label: "Narrow-Stance Tricep Push-Ups (Deload) — 50 reps", sub: ["2 sets x 25 reps | Rest: 60 sec"] },
+            { id: "w4_1_6", label: "Hindu Plank / Forearm-to-Hand Push-Ups (Deload) — 50 reps", sub: ["5 sets x 10 reps | Rest: 60 sec"] },
+            { id: "w4_1_7", label: "Khabib 10 kg Plate Circuit (Deload) — 50 reps", sub: ["10 Snatches/hand (20) + 10 Plate Halos + 10 Front Steering Wheels + 10 V-Sit Russian Twists + 10 Reverse Plate Halos"] },
+            { id: "w4_1_8", label: "Mike Tyson Neck Bridges (Deload) — 50 reps", sub: ["20 Back Rocks + 20 Front Rocks + 10 Rotations"] },
+            { id: "w4_1_c", label: "Detailed 30-Min Cool-Down & Meditation", sub: COOL_PUSH }
+          ]
+        },
+        2: {
+          title: "Tuesday (Deload): Pull + Crisp Rope (400 Reps)",
+          note: "Pre-requisite: 30–60 min Running + Live Mat Sparring + fast carbs & electrolytes.",
+          items: [
+            { id: "w4_2_1", label: "Crisp Rope Climbs (Hand-over-Hand) — 50 reps", sub: ["5 crisp climbs x 10 pulling strokes | Rest: 2 min"] },
+            { id: "w4_2_2", label: "Strict Pull-Ups (Deload) — 50 reps", sub: ["5 sets x 10 reps | Leave 4+ reps in reserve | Rest: 90 sec"] },
+            { id: "w4_2_3", label: "Australian Pull-Ups (Deload) — 100 reps", sub: ["4 sets x 25 reps | Rest: 60 sec"] },
+            { id: "w4_2_4", label: "Band Face Pulls (Replaces Towel Rows) — 100 reps", sub: ["4 sets x 25 reps | Rest: 45 sec"] },
+            { id: "w4_2_5", label: "Deadhang Scapular Shrugs (Deload) — 100 reps", sub: ["4 sets x 25 reps | Rest: 60 sec"] },
+            { id: "w4_2_c", label: "Detailed 30-Min Cool-Down & Meditation", sub: COOL_PULL }
+          ]
+        },
+        3: {
+          title: "Wednesday (Deload): Legs + Core + Khabib Plate (400 Reps + 50 Plate)",
+          note: "Pre-requisite: 30–60 min Running + Live Mat Sparring. Neck bridges skipped Wed.",
+          items: [
+            { id: "w4_3_1", label: "Zercher Squats (~50 kg Deload) — 50 reps", sub: ["10 sets x 5 reps or 5 sets x 10 reps | Fast bar speed | Rest: 2 min"] },
+            { id: "w4_3_2", label: "Sadharan Baithak (Deload) — 150 reps", sub: ["3 sets x 50 reps | Heel-lifted balls of feet | Rest: 60 sec"] },
+            { id: "w4_3_3", label: "Cossack Squats (Deload) — 50 reps", sub: ["2 sets x 25 total reps (25/side) | Rest: 60 sec"] },
+            { id: "w4_3_4", label: "Single-Leg Romanian Deadlifts (Deload) — 50 reps", sub: ["5 sets x 10 total reps (25/leg) | Rest: 60 sec"] },
+            { id: "w4_3_5", label: "Seated Calf Raise Machine (Deload) — 50 reps", sub: ["2 sets x 25 reps | Pause 1–2 sec at bottom | Rest: 45 sec"] },
+            { id: "w4_3_6", label: "Core Finisher: Hanging Knee Raises + Bird-Dog Crunches — 100 reps", sub: ["5 sets x 10 hanging knee raises (50) + 5 sets x 10 total bird-dog crunches (50) | Rest: 45 sec"] },
+            { id: "w4_3_7", label: "Khabib 10 kg Plate Circuit (Deload) — 50 reps", sub: ["10 Snatches/hand (20) + 10 Squat Forward Presses + 10 Halos + 10 Twists + 10 Reverse Halos"] },
+            { id: "w4_3_c", label: "Detailed 30-Min Cool-Down & Meditation", sub: COOL_LEGS }
+          ]
+        },
+        4: {
+          title: "Thursday (Deload): 25 m Pool Recovery Swim Only",
+          note: "Pre-requisite: 30–60 min Running + Live Mat Sparring. No rope climbs today.",
+          items: [
+            { id: "w4_4_1", label: "Recovery Freestyle Swim in 25 m Pool (12–16 Lengths / 300–400 m)", sub: ["6–8 round-trip laps (50 m each) using 3 underwater + 3 overwater strokes | Easy pace"] },
+            { id: "w4_4_c", label: "Detailed 30-Min Cool-Down & Meditation", sub: COOL_SWIM }
+          ]
+        },
+        5: {
+          title: "Friday (Deload): Rope Primer + Upper Isometrics + Tyson Neck (50 Rope + 50 Neck Reps)",
+          note: "Pre-requisite: 30–60 min Running + Live Mat Sparring.",
+          items: [
+            { id: "w4_5_1", label: "Rope Technique Primer — 50 reps", sub: ["5 crisp climbs x 10 pulling strokes | Rest: 90 sec"] },
+            { id: "w4_5_2", label: "Tuck Front Lever + 90° Chin-Up Hold (Deload)", sub: ["3 sets x 8s tuck front lever + 3 sets x 12s 90° chin-up hold | Skip one-arm hangs & towel holds | Rest: 90 sec"] },
+            { id: "w4_5_3", label: "Pseudo-Planche Lean + Deep Dip Hold (Deload)", sub: ["3 sets x 15s pseudo-planche lean + 3 sets x 15s deep dip hold | Rest: 90 sec"] },
+            { id: "w4_5_4", label: "Mike Tyson Neck Bridges (Deload) — 50 reps", sub: ["20 Back Rocks + 20 Front Rocks + 10 Rotations"] },
+            { id: "w4_5_c", label: "Detailed 30-Min Cool-Down & Meditation", sub: COOL_ISO_UPPER }
+          ]
+        },
+        6: {
+          title: "Saturday (Deload): Lower/Core Isometrics + Khabib Plate (50 Plate Reps)",
+          note: "Pre-requisite: 30–60 min Running + Live Mat Sparring.",
+          items: [
+            { id: "w4_6_1", label: "Lower & Core Isometrics (Deload)", sub: ["3x25s Single-Leg Wall Sit/leg + 3x35s Horse Stance + 3x20s Single-Leg Glute Bridge/leg + 3x15s Bent-Knee L-Sit + 3x25s Hollow Hold"] },
+            { id: "w4_6_2", label: "Khabib 10 kg Plate Finisher (Deload) — 50 reps", sub: ["10 Snatches/hand (20) + 10 Halos + 10 Front Steering Wheels + 10 Twists + 10 Reverse Halos"] },
+            { id: "w4_6_c", label: "Detailed 30-Min Cool-Down & Meditation", sub: COOL_ISO_LOWER }
+          ]
+        },
+        0: {
+          title: "Sunday (Deload): No Run / No Sparring — Deload 25 m Pool Swim & Rope Rest",
+          note: "No running and no live mat sparring on Sunday. Zero rope climbs.",
+          items: [
+            { id: "w4_0_1", label: "Deload 25 m Pool Freestyle Swim (16 Lengths / 400 m)", sub: ["8 round-trip laps (50 m each) at easy recovery pace using 3 underwater + 3 overwater strokes"] },
+            { id: "w4_0_c", label: "Detailed 30-Min Cool-Down & Meditation", sub: COOL_SWIM }
+          ]
+        }
+      }
+    };
+
+    function getLocalDateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    const now = new Date();
+    const realTodayIndex = now.getDay();
+    const realTodayStr = getLocalDateStr(now);
+
+    let state = {
+      weekKey: "w1_3",
+      selectedDay: realTodayIndex,
+      checked: {},
+      loggedDates: [],
+      poolLengths: 0
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        state = {
+          weekKey: saved.weekKey === "w4" ? "w4" : "w1_3",
+          selectedDay: Number.isInteger(saved.selectedDay) ? saved.selectedDay : realTodayIndex,
+          checked: saved.checked || {},
+          loggedDates: Array.isArray(saved.loggedDates) ? saved.loggedDates : [],
+          poolLengths: Number.isFinite(saved.poolLengths) ? saved.poolLengths : 0
+        };
+      }
+    } catch (_) {}
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function computeStreak(datesArr) {
+      const set = new Set(datesArr);
+      let streak = 0;
+      const cur = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      while (set.has(getLocalDateStr(cur))) {
+        streak += 1;
+        cur.setDate(cur.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function render() {
+      document.getElementById("weekSelect").value = state.weekKey;
+      const isViewingToday = state.selectedDay === realTodayIndex;
+      const badge = document.getElementById("todayBadge");
+      badge.textContent = isViewingToday ? "TODAY" : `VIEWING ${DAY_NAMES[state.selectedDay].toUpperCase()}`;
+      badge.className = isViewingToday ? "badge today" : "badge";
+
+      document.getElementById("liveDateLine").textContent =
+        `Current Day: ${FULL_DAYS[realTodayIndex]} (${realTodayStr}) · Selected Tab: ${FULL_DAYS[state.selectedDay]}`;
+
+      const tabsEl = document.getElementById("dayTabs");
+      tabsEl.innerHTML = "";
+      [1, 2, 3, 4, 5, 6, 0].forEach((dIdx) => {
+        const btn = document.createElement("button");
+        btn.className = "day-tab" + (state.selectedDay === dIdx ? " active" : "");
+        btn.textContent = DAY_NAMES[dIdx] + (dIdx === realTodayIndex ? " *" : "");
+        btn.addEventListener("click", () => {
+          state.selectedDay = dIdx;
+          saveState();
+          render();
+        });
+        tabsEl.appendChild(btn);
+      });
+
+      const dayData = PLAN[state.weekKey][state.selectedDay];
+      const totalItems = dayData.items.length;
+      const doneItems = dayData.items.filter((it) => !!state.checked[it.id]).length;
+      const pct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
+
+      document.getElementById("statStreak").textContent = `${computeStreak(state.loggedDates)}d`;
+      document.getElementById("statDayPct").textContent = `${pct}%`;
+      document.getElementById("statPool").textContent = `${state.poolLengths} len`;
+      document.getElementById("statLoggedCount").textContent = `${state.loggedDates.length}`;
+      document.getElementById("poolReadout").textContent = `${state.poolLengths} len (${state.poolLengths * 25} m)`;
+
+      const card = document.getElementById("workoutCard");
+      card.innerHTML = "";
+      const h2 = document.createElement("h2");
+      h2.className = "day-title";
+      h2.textContent = dayData.title;
+      card.appendChild(h2);
+
+      const note = document.createElement("div");
+      note.className = "day-note";
+      note.textContent = dayData.note;
+      card.appendChild(note);
+
+      dayData.items.forEach((it) => {
+        const isChecked = !!state.checked[it.id];
+        const row = document.createElement("div");
+        row.className = "item" + (isChecked ? " done" : "");
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = isChecked;
+        cb.addEventListener("change", () => {
+          state.checked[it.id] = cb.checked;
+          saveState();
+          render();
+        });
+
+        const body = document.createElement("div");
+        body.className = "item-body";
+        const lbl = document.createElement("div");
+        lbl.className = "item-label";
+        lbl.textContent = it.label;
+        body.appendChild(lbl);
+
+        const subs = document.createElement("div");
+        subs.className = "sublines";
+        it.sub.forEach((line) => {
+          const d = document.createElement("div");
+          d.textContent = line;
+          subs.appendChild(d);
+        });
+        body.appendChild(subs);
+
+        row.appendChild(cb);
+        row.appendChild(body);
+        card.appendChild(row);
+      });
+
+      const histEl = document.getElementById("historyList");
+      histEl.innerHTML = "";
+      const sorted = [...state.loggedDates].sort().reverse();
+      if (!sorted.length) {
+        const li = document.createElement("li");
+        li.textContent = "No completed workout dates logged yet. Tap 'Log Session Date' when you finish.";
+        histEl.appendChild(li);
+      } else {
+        sorted.slice(0, 14).forEach((dt) => {
+          const li = document.createElement("li");
+          li.textContent = dt;
+          histEl.appendChild(li);
+        });
+      }
+    }
+
+    document.getElementById("weekSelect").addEventListener("change", (e) => {
+      state.weekKey = e.target.value;
+      saveState();
+      render();
+    });
+
+    document.getElementById("btnJumpToday").addEventListener("click", () => {
+      state.selectedDay = realTodayIndex;
+      saveState();
+      render();
+    });
+
+    document.getElementById("btnMarkDayDone").addEventListener("click", () => {
+      if (!state.loggedDates.includes(realTodayStr)) {
+        state.loggedDates.push(realTodayStr);
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById("btnResetDay").addEventListener("click", () => {
+      const dayData = PLAN[state.weekKey][state.selectedDay];
+      dayData.items.forEach((it) => delete state.checked[it.id]);
+      saveState();
+      render();
+    });
+
+    document.getElementById("poolAdd1").addEventListener("click", () => {
+      state.poolLengths += 1;
+      saveState();
+      render();
+    });
+
+    document.getElementById("poolAdd2").addEventListener("click", () => {
+      state.poolLengths += 2;
+      saveState();
+      render();
+    });
+
+    document.getElementById("poolReset").addEventListener("click", () => {
+      state.poolLengths = 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById("btnExportHtml").addEventListener("click", () => {
+      const blob = new Blob([document.documentElement.outerHTML], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `akhada-tracker-${realTodayStr}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    let remainingSec = 90;
+    let presetSec = 90;
+    let timerHandle = null;
+
+    function formatSec(s) {
+      const m = String(Math.floor(s / 60)).padStart(2, "0");
+      const r = String(s % 60).padStart(2, "0");
+      return `${m}:${r}`;
+    }
+
+    function updateTimerReadout() {
+      document.getElementById("timerReadout").textContent = formatSec(remainingSec);
+    }
+
+    document.querySelectorAll("button[data-sec]").forEach((b) => {
+      b.addEventListener("click", () => {
+        clearInterval(timerHandle);
+        timerHandle = null;
+        document.getElementById("timerToggle").textContent = "Start";
+        presetSec = Number(b.getAttribute("data-sec"));
+        remainingSec = presetSec;
+        updateTimerReadout();
+      });
+    });
+
+    document.getElementById("timerToggle").addEventListener("click", () => {
+      const btn = document.getElementById("timerToggle");
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+        btn.textContent = "Start";
+        return;
+      }
+      if (remainingSec <= 0) remainingSec = presetSec;
+      btn.textContent = "Pause";
+      timerHandle = setInterval(() => {
+        remainingSec -= 1;
+        updateTimerReadout();
+        if (remainingSec <= 0) {
+          clearInterval(timerHandle);
+          timerHandle = null;
+          remainingSec = 0;
+          updateTimerReadout();
+          btn.textContent = "Start";
+        }
+      }, 1000);
+    });
+
+    document.getElementById("timerReset").addEventListener("click", () => {
+      clearInterval(timerHandle);
+      timerHandle = null;
+      document.getElementById("timerToggle").textContent = "Start";
+      remainingSec = presetSec;
+      updateTimerReadout();
+    });
+
+    updateTimerReadout();
+    render();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
